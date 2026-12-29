@@ -116,12 +116,16 @@
 
     .mobile-dock,.drawer-head{display:none}
     @media (max-width:820px){
-      .home-grid,.grid-wrap,.cards-area.callsheet,.field-grid,.two-col,.team-menu{grid-template-columns:1fr!important;height:auto!important}
-      .ed-wrap{display:block!important;height:calc(100dvh - 48px)!important;overflow:hidden}
+      .hidden{display:none!important}
+      .login-wrap:not(.hidden){display:grid!important}
+      .topbar:not(.hidden){display:flex!important}
+      .home-grid:not(.hidden),.grid-wrap:not(.hidden),.cards-area.callsheet,.field-grid,.two-col,.team-menu{grid-template-columns:1fr!important;height:auto!important}
+      .ed-wrap:not(.hidden){display:block!important;height:calc(100dvh - 48px)!important;overflow:hidden}
       .board-stage{height:100%;padding-bottom:66px}
       .matrix-grid{grid-template-columns:repeat(4,1fr)}
       .tmpl-grid{grid-template-columns:repeat(5,1fr)}
-      .mobile-dock{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:35;gap:5px;background:rgba(17,21,27,.95);border:1px solid var(--border);border-radius:11px;padding:6px}
+      .mobile-dock{display:none!important}
+      .ed-wrap:not(.hidden) .mobile-dock{display:flex!important;position:fixed;left:8px;right:8px;bottom:8px;z-index:35;gap:5px;background:rgba(17,21,27,.95);border:1px solid var(--border);border-radius:11px;padding:6px}
       .ed-side{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:75dvh;border-left:0!important;border-top:1px solid var(--border);border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .2s ease}
       .ed-side.open{transform:translateY(0)}
       .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--border)}
@@ -333,7 +337,7 @@
         <span class="swatch" style="background:#ffffff" onclick="hColor='#ffffff'"></span>
       </div>
     </div>
-    <div class="hudl-pills"><button id="pillAna" class="active" onclick="setHudlTab('ana')">Analiz</button><button id="pillNot" onclick="setHudlTab('not')">Notlar</button></div>
+    <div class="hudl-pills"><button id="pillAna" class="active" onclick="setHudlTab('ana')">Analiz</button><button id="pillNot" class="active" onclick="setHudlTab('not')">Notlar</button></div>
     <div id="hAnaTab" class="hudl-card">
       <div class="row" style="justify-content:space-between"><strong>Down'lar</strong><span class="muted" id="hDownCount">0 down</span></div>
       <div class="row"><select id="hPlayPick" style="flex:1"></select><input id="hPlayer" placeholder="@oyuncu" style="width:105px" /><button class="purple" onclick="addDown()">+ Down</button></div>
