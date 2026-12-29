@@ -1,0 +1,8 @@
+{
+  "name": "PHOENIX Flag Studio",
+  "short_name": "Flag Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11151b",
+  "theme_color": "#11151b"
+}

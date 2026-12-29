@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11151b" />
+  <link rel="manifest" href="manifest.json" />
+  <title>PHOENIX Flag Studio — Tek Dosya</title>
+  <style>
+    :root {
+      --bg:#11151b; --panel:#191f28; --panel2:#222b37; --border:#2e3948;
+      --text:#f1f5f9; --muted:#94a3b8; --red:#b91c1c; --green:#16a34a; --purple:#7c3aed;
+      --hudl-bg:#120a22; --hudl-panel:#21133c;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+    body.hudl-mode{background:var(--hudl-bg)}
+    .hidden{display:none!important}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .col{display:flex;flex-direction:column;gap:8px}
+    button,input,select,textarea{background:#10141a;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12.5px}
+    button{cursor:pointer;font-weight:600}
+    button:hover{border-color:#64748b;background:#1b232e}
+    button.active{background:#2563eb;border-color:#3b82f6;color:#fff}
+    button.red{background:var(--red);border-color:#dc2626;color:#fff}
+    button.green{background:var(--green);border-color:#22c55e;color:#fff}
+    button.purple{background:var(--purple);border-color:#8b5cf6;color:#fff}
+    .muted{color:var(--muted);font-size:11.5px}
+    .badge{padding:2px 8px;border-radius:999px;font-size:11px;background:#10141a;border:1px solid var(--border);color:#cbd5e1}
+    .icon-btn{width:32px;height:32px;padding:0;display:grid;place-items:center}
+
+    .topbar{height:48px;background:#151a22;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;position:sticky;top:0;z-index:40}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0%,#243247,#0e1217 70%)}
+    .login-card{width:100%;max-width:350px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:11px}
+    .home-grid{max-width:920px;margin:80px auto;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .hub{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:40px 18px;text-align:center;cursor:pointer;font-size:20px;font-weight:800}
+    .hub.hudl{background:linear-gradient(160deg,#251347,#140b24);border-color:#5b21b6}
+    .hub.team{background:linear-gradient(160deg,#162b3d,#0f1a24);border-color:#0369a1}
+
+    .tabs2{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-bottom:1px solid var(--border)}
+    .tabs2 button{border:0;border-radius:0;padding:10px;background:transparent;border-bottom:3px solid transparent}
+    .tabs2 button.active{background:var(--panel2);border-bottom-color:#fff}
+    .pb-wrap{max-width:1140px;margin:14px auto;padding:0 14px}
+    .pb-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;cursor:pointer}
+    .pb-num{width:26px;height:26px;border-radius:6px;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:12px}
+
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:80;padding:14px}
+    .modal-box{width:100%;max-width:740px;background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:90dvh;overflow:auto}
+    .field-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .field-card{border:1px solid var(--border);border-radius:9px;padding:8px;background:#12171e;cursor:pointer;text-align:center}
+    .field-card.active{border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8}
+    .two-col{display:grid;grid-template-columns:220px 1fr;gap:12px}
+
+    .grid-wrap{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 48px)}
+    .cat-col{background:#151b23;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between}
+    .side-toggle{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+    .side-toggle button{border:0;border-radius:0;padding:10px;background:#12171e}
+    .side-toggle button.active{background:#263140;box-shadow:inset 0 -2px 0 #fff}
+    .cat-item{display:flex;justify-content:space-between;padding:10px 14px;cursor:pointer;font-size:12.5px;color:#cbd5e1;border-bottom:1px solid rgba(255,255,255,.03)}
+    .cat-item.active{background:#263140;color:#fff;border-left:3px solid #fff;font-weight:700}
+    .cards-area{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;align-content:start}
+    .cards-area.callsheet{grid-template-columns:repeat(3,1fr)}
+    .add-tile{border:1px dashed #475569;border-radius:9px;min-height:185px;display:grid;place-items:center;cursor:pointer;background:#151b23;font-weight:700}
+    .play-tile{border:1px solid var(--border);border-radius:9px;background:var(--panel);overflow:hidden;cursor:pointer}
+    .tile-top{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;font-size:11px;background:#11161d;color:var(--muted)}
+    .tile-name{padding:7px 9px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+
+    .ed-wrap{display:grid;grid-template-columns:1fr 265px;height:calc(100vh - 48px);position:relative}
+    .board-stage{background:#151b23;display:flex;flex-direction:column;gap:7px;padding:8px;height:100%;min-height:0}
+    .center-bar{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+    .board-row{flex:1;min-height:0;display:grid;grid-template-columns:36px 1fr 36px;gap:6px;align-items:center}
+    .nav-arrow{height:100%;max-height:120px;align-self:center}
+    svg#board{width:100%;height:100%;background:#1f2732;border:1px solid var(--border);border-radius:9px;touch-action:none;user-select:none}
+    svg#board.light{background:#dce2ea}
+    .lock-pill{align-self:center;background:#b91c1c;color:#fff;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:999px}
+
+    .bottom-dock{background:#141921;border:1px solid var(--border);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:7px}
+    .matrix-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+    .seg-cell{height:26px;border:1px solid #2b3544;border-radius:5px;background:#0f1319;display:grid;place-items:center;cursor:pointer}
+    .seg-cell.active{border-color:#fff}
+    .tmpl-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+    .ed-side{background:#151b23;border-left:1px solid var(--border);padding:11px;display:flex;flex-direction:column;gap:7px;overflow:auto}
+
+    .hudl-wrap{max-width:780px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:11px}
+    .hudl-card{background:var(--hudl-panel);border:1px solid #3f286e;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}
+    .stage{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+    .stage video,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+    .stage svg{pointer-events:none}
+    .stage svg.drawing{pointer-events:auto;cursor:crosshair}
+    .hudl-pills{display:grid;grid-template-columns:1fr 1fr;background:#160d29;border-radius:999px;padding:4px;border:1px solid #4c2d85}
+    .hudl-pills button{border:0;border-radius:999px;background:transparent;padding:8px;color:#ddd6fe}
+    .hudl-pills button.active{background:var(--purple);color:#fff}
+    .down-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#170e2b;border:1px solid #3b2566;border-radius:10px;padding:9px 12px}
+    .note-box{background:#170e2b;border:1px solid #3b2566;border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+    .swatch{width:20px;height:20px;border-radius:50%;border:2px solid #fff;cursor:pointer}
+    .clip-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+
+    .zoom-box{position:absolute;left:50%;top:50%;width:240px;height:150px;border:2px solid #facc15;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);overflow:hidden;cursor:grab;z-index:15;touch-action:none}
+    .zoom-box.selected{border-color:#38bdf8}
+    .zoom-box:active{cursor:grabbing}
+    .zoom-box-tag{position:absolute;top:6px;left:6px;z-index:2;background:rgba(15,23,42,.88);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;pointer-events:none}
+    .zoom-lens{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+
+    .team-wrap{max-width:1100px;margin:14px auto;padding:0 14px;display:flex;flex-direction:column;gap:11px}
+    .team-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .box{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:9px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{border-bottom:1px solid var(--border);padding:7px 9px;text-align:left}
+    .rsvp-pill{padding:3px 8px;border-radius:999px;font-size:11px;border:1px solid var(--border);background:#10141a}
+    .rsvp-pill.yes{border-color:#22c55e;color:#86efac}
+    .rsvp-pill.no{border-color:#ef4444;color:#fca5a5}
+    .rsvp-pill.maybe{border-color:#f59e0b;color:#fcd34d}
+    .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+    .media-card{background:#10141a;border:1px solid var(--border);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+    .media-card img,.media-card video{width:100%;height:125px;object-fit:cover;border-radius:6px;background:#000}
+
+    .mobile-dock,.drawer-head{display:none}
+    @media (max-width:820px){
+      .home-grid,.grid-wrap,.cards-area.callsheet,.field-grid,.two-col,.team-menu{grid-template-columns:1fr!important;height:auto!important}
+      .ed-wrap{display:block!important;height:calc(100dvh - 48px)!important;overflow:hidden}
+      .board-stage{height:100%;padding-bottom:66px}
+      .matrix-grid{grid-template-columns:repeat(4,1fr)}
+      .tmpl-grid{grid-template-columns:repeat(5,1fr)}
+      .mobile-dock{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:35;gap:5px;background:rgba(17,21,27,.95);border:1px solid var(--border);border-radius:11px;padding:6px}
+      .ed-side{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:75dvh;border-left:0!important;border-top:1px solid var(--border);border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .2s ease}
+      .ed-side.open{transform:translateY(0)}
+      .drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--border)}
+    }
+    @media print{.topbar,.cat-col,.ed-side,.bottom-dock,.center-bar,.mobile-dock,.add-tile{display:none!important}}
+  </style>
+</head>
+<body>
+  <section id="viewLogin" class="login-wrap">
+    <div class="login-card">
+      <h2 style="margin:0">FLAG STUDIO</h2>
+      <input id="lUser" value="ugur.b" />
+      <input id="lPass" type="password" value="ugur18" />
+      <button class="red" onclick="login()">Giriş</button>
+      <div id="lErr" class="muted" style="color:#fda4af"></div>
+    </div>
+  </section>
+
+  <header id="topbar" class="topbar hidden">
+    <div class="row"><button class="icon-btn" onclick="goBack()">←</button><strong id="tTitle">Flag Studio</strong></div>
+    <div class="row">
+      <span class="badge" id="tUser"></span>
+      <button id="tCallSheet" class="hidden" onclick="toggleCallSheet()">Call Sheet</button>
+      <button id="tFlip" class="hidden" onclick="flipPlay()">⇄</button>
+      <button class="icon-btn" onclick="window.print()">🖨</button>
+      <button onclick="logout()">Çıkış</button>
+    </div>
+  </header>
+
+  <section id="viewHome" class="home-grid hidden">
+    <div class="hub" onclick="openHub('playbooks')">Playbooks</div>
+    <div class="hub hudl" onclick="openHub('hudl')">Hudl</div>
+    <div class="hub team" onclick="openHub('team')">Takım</div>
+  </section>
+
+  <section id="viewPlaybooks" class="hidden">
+    <div class="tabs2">
+      <button id="tabAct" class="active" onclick="setArch(false)">ACTIVE</button>
+      <button id="tabArch" onclick="setArch(true)">ARCHIVED</button>
+    </div>
+    <div class="pb-wrap">
+      <div class="row" style="margin-bottom:12px">
+        <button class="red" onclick="openPbModal()">+ NEW PLAYBOOK</button>
+        <button onclick="exportDB()">JSON Export</button>
+        <button onclick="syncPlaybookToDrive()">Drive'a Yedekle</button>
+      </div>
+      <div id="pbList"></div>
+    </div>
+  </section>
+
+  <section id="viewGrid" class="grid-wrap hidden">
+    <aside class="cat-col">
+      <div>
+        <div class="side-toggle">
+          <button id="sideOff" onclick="switchGridSide('offense')">○ Ofans</button>
+          <button id="sideDef" onclick="switchGridSide('defense')">✕ Defans</button>
+        </div>
+        <div id="catList"></div>
+      </div>
+      <div class="col" style="padding:9px;border-top:1px solid var(--border)">
+        <button onclick="openCatModal()">✎ Edit Categories</button>
+      </div>
+    </aside>
+    <div id="cardsArea" class="cards-area"></div>
+  </section>
+
+  <section id="viewEditor" class="ed-wrap hidden">
+    <div class="board-stage">
+      <div class="center-bar">
+        <button class="icon-btn" onclick="openPlayInfo()">i</button>
+        <button id="btnLock" onclick="toggleLock()">🔓</button>
+        <button onclick="toggleFieldOpts()">Field Options</button>
+        <button id="tSel" class="active" onclick="setTool('select')">Taşı</button>
+        <button id="tRoute" onclick="setTool('route')">Rota</button>
+        <button id="tZone" onclick="setTool('zone')">+ Alan</button>
+        <button id="btnAnim" class="green" onclick="toggleAnim()">▶</button>
+        <button onclick="stepAnim(-0.12)">⏮</button>
+        <button onclick="stepAnim(0.12)">⏭</button>
+        <button onclick="resetAnim()">↺</button>
+        <label class="muted"><input type="checkbox" id="chkLoop" /> Loop</label>
+      </div>
+
+      <div id="lockPill" class="lock-pill hidden">Locked — unlock to edit</div>
+
+      <div id="fieldOptsPanel" class="row hidden" style="background:#12171e;border:1px solid var(--border);border-radius:8px;padding:7px 10px;justify-content:center">
+        <button onclick="toggleLight()">Dark / Light</button>
+        <label class="muted"><input type="checkbox" id="chkSnap" onchange="snapGrid=this.checked" /> Snap to Grid</label>
+        <label class="muted"><input type="checkbox" id="chkHideOpp" onchange="renderBoard()" /> Hide Opponent</label>
+        <select id="selBackfield" onchange="backfieldScale=+this.value;renderBoard()">
+          <option value="0.82">Less Backfield</option>
+          <option value="1" selected>Standard</option>
+          <option value="1.15">More Backfield</option>
+        </select>
+        <span class="badge" id="ballOnBadge">BALL ON: 5</span>
+      </div>
+
+      <div class="board-row">
+        <button class="nav-arrow" onclick="cyclePlay(-1)">‹</button>
+        <svg id="board" viewBox="0 0 1200 660"></svg>
+        <button class="nav-arrow" onclick="cyclePlay(1)">›</button>
+      </div>
+
+      <div class="bottom-dock">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <button id="dockBtnSym" class="active" onclick="setDock('symbol')">SYMBOL & SEGMENTS</button>
+            <button id="dockBtnTpl" onclick="setDock('templates')">APPLY ROUTE TEMPLATE</button>
+          </div>
+          <span class="muted" id="selLabel">Seçili: -</span>
+        </div>
+        <div id="dockSymbol" class="col">
+          <div class="row" style="justify-content:space-between">
+            <div class="row">
+              <button onclick="setShape('circle')">●</button>
+              <button onclick="setShape('square')">■</button>
+              <button onclick="setShape('triangle')">▲</button>
+            </div>
+            <div class="row">
+              <button onclick="setEndCap('arrow')">Ok</button>
+              <button onclick="setEndCap('block')">Dur</button>
+              <button onclick="setEndCap('dot')">Nokta</button>
+              <button onclick="undoRoute()">↩</button>
+              <button onclick="clearRoute()">Rota Sil</button>
+            </div>
+          </div>
+          <div id="segMatrix" class="matrix-grid"></div>
+        </div>
+        <div id="dockTemplates" class="tmpl-grid hidden">
+          <button onclick="applyTpl(0)">0 Go</button><button onclick="applyTpl(1)">1 Slant</button>
+          <button onclick="applyTpl(2)">2 Out</button><button onclick="applyTpl(3)">3 Curl</button>
+          <button onclick="applyTpl(4)">4 Post</button><button onclick="applyTpl(5)">5 Corner</button>
+          <button onclick="applyTpl(6)">6 Drag</button><button onclick="applyTpl(7)">7 Hitch</button>
+          <button onclick="applyTpl(8)">8 Blitz</button><button onclick="applyTpl(9)">9 Spy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-dock">
+      <button class="green" onclick="toggleAnim()">▶</button>
+      <button id="mSel" class="active" onclick="setTool('select')">Taşı</button>
+      <button id="mRoute" onclick="setTool('route')">Rota</button>
+      <button onclick="undoRoute()">↩</button>
+      <button onclick="toggleDrawer()">⚙</button>
+    </div>
+
+    <aside id="edSide" class="ed-side">
+      <div class="drawer-head"><strong>Play Details</strong><button onclick="toggleDrawer(false)">✕</button></div>
+      <label class="muted">Play Name</label><input id="eName" />
+      <label class="muted">Category</label><select id="eCat"></select>
+      <label class="muted">Position Note</label><input id="ePosNote" />
+      <label class="muted">Optional Play Notes</label><textarea id="eNotes" rows="3"></textarea>
+      <label class="muted">Zone Color</label>
+      <select id="eZoneColor" onchange="setZoneColor(this.value)">
+        <option value="#b45309">Kahverengi</option><option value="#7e22ce">Mor</option><option value="#475569">Gri</option><option value="#0f766e">Turkuaz</option>
+      </select>
+      <button onclick="delZone()">Alan Sil</button>
+      <button class="green" onclick="savePlay(); toggleDrawer(false);">Kaydet</button>
+    </aside>
+  </section>
+
+  <section id="viewHudl" class="hudl-wrap hidden">
+    <div class="hudl-card">
+      <div class="row">
+        <button id="btnModeUpload" class="active" onclick="setHudlSourceMode('upload')">Telefondan Yükle & Drive'a Kaydet</button>
+        <button id="btnModeDrive" onclick="setHudlSourceMode('drive')">Drive'dan Bağla</button>
+      </div>
+      <div id="hUploadBox" class="row">
+        <select id="hSessionPick" onchange="selectHudlSession(this.value)" style="flex:1"></select>
+        <input id="hFileInput" type="file" accept="video/*" multiple onchange="handleHudlUpload(event)" />
+      </div>
+      <div id="hDriveBox" class="col hidden">
+        <div class="row">
+          <select id="hDriveFolderPick" onchange="loadHudlFolderClips(this.value)" style="flex:1"></select>
+          <button onclick="loadHudlDriveFolders()">Yenile</button>
+        </div>
+        <div id="hClipList" class="clip-list"></div>
+      </div>
+      <div class="row" style="justify-content:space-between"><strong id="hTitle">pazar ek idman 13 aralık</strong><span class="muted" id="hDrivePath"></span></div>
+      <div class="muted" id="hClock">00:00.00 / 00:00.00</div>
+      <div class="stage">
+        <video id="hVid" controls ontimeupdate="syncHudl()" onloadedmetadata="syncHudl()"></video>
+        <svg id="hOverlay" viewBox="0 0 1200 675"></svg>
+        <div id="hZoomBox" class="zoom-box hidden" onpointerdown="startBoxDrag(event)">
+          <span id="hZoomBoxTag" class="zoom-box-tag">Kutu · x2</span>
+          <div id="hZoomLens" class="zoom-lens"></div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button onclick="hVid.currentTime=Math.max(0,hVid.currentTime-5)">↺5</button>
+          <button onclick="hVid.currentTime+=5">↻5</button>
+          <select id="hRate" onchange="hVid.playbackRate=+this.value"><option value="0.5">0.5x</option><option value="1" selected>1.0x</option><option value="1.5">1.5x</option></select>
+          <button id="btnZoom" onclick="toggleZoomMode()">🔍 Yaklaştır</button>
+          <button id="z2" onclick="setZoomFactor(2)">x2</button>
+          <button id="z4" onclick="setZoomFactor(4)">x4</button>
+          <button id="z6" onclick="setZoomFactor(6)">x6</button>
+          <button id="btnZoomBox" onclick="toggleZoomBox()">▢ Kutu</button>
+        </div>
+        <div class="row"><button id="btnDraw" class="purple" onclick="toggleDraw()">✏ Çiz</button><button onclick="clearFrameDraw()">Sil</button></div>
+      </div>
+      <div class="row">
+        <button id="htArrow" class="active" onclick="setHudlTool('arrow')">↗ Ok</button>
+        <button id="htLine" onclick="setHudlTool('line')">— Çizgi</button>
+        <button id="htCircle" onclick="setHudlTool('circle')">○ Daire</button>
+        <button id="htFree" onclick="setHudlTool('free')">✎ Serbest</button>
+        <span class="swatch" style="background:#ec4899" onclick="hColor='#ec4899'"></span>
+        <span class="swatch" style="background:#06b6d4" onclick="hColor='#06b6d4'"></span>
+        <span class="swatch" style="background:#a3e635" onclick="hColor='#a3e635'"></span>
+        <span class="swatch" style="background:#ffffff" onclick="hColor='#ffffff'"></span>
+      </div>
+    </div>
+    <div class="hudl-pills"><button id="pillAna" class="active" onclick="setHudlTab('ana')">Analiz</button><button id="pillNot" onclick="setHudlTab('not')">Notlar</button></div>
+    <div id="hAnaTab" class="hudl-card">
+      <div class="row" style="justify-content:space-between"><strong>Down'lar</strong><span class="muted" id="hDownCount">0 down</span></div>
+      <div class="row"><select id="hPlayPick" style="flex:1"></select><input id="hPlayer" placeholder="@oyuncu" style="width:105px" /><button class="purple" onclick="addDown()">+ Down</button></div>
+      <div id="hDownList" class="col"></div>
+      <div class="note-box" style="cursor:default"><strong id="hLinkedName">Bağlı oyun seçilmemiş</strong><svg id="hMiniBoard" viewBox="0 0 1200 660" style="width:100%;aspect-ratio:16/9;background:#1f2732;border-radius:8px"></svg></div>
+    </div>
+    <div id="hNotTab" class="hudl-card hidden">
+      <div class="row" style="justify-content:space-between"><strong>Notlar</strong><button onclick="resolveNotes()">Hepsi çözüldü</button></div>
+      <div id="hNoteList" class="col"></div>
+      <textarea id="hNoteTxt" rows="2" placeholder="Bu an için not yaz..."></textarea>
+      <div class="row" style="justify-content:space-between"><label class="row muted"><input type="checkbox" id="hKeepTs" checked /> Zaman damgasını koru</label><button class="purple" onclick="addNote()">Gönder</button></div>
+    </div>
+  </section>
+
+  <section id="viewTeam" class="team-wrap hidden">
+    <div class="team-menu">
+      <button id="tmMembers" class="active" onclick="setTeamTab('members')">1. Takım Üyeleri & Aidat</button>
+      <button id="tmSchedule" onclick="setTeamTab('schedule')">2. İdman Takvimi (RSVP)</button>
+      <button id="tmPersonal" onclick="setTeamTab('personal')">3. Kişisel Antrenman</button>
+    </div>
+    <div id="teamMembersPane" class="col">
+      <div class="box">
+        <strong>Takım Üyeleri</strong>
+        <div id="coordAddUserRow" class="row"><input id="uName" placeholder="Ad Soyad" /><input id="uUser" placeholder="Kullanıcı" /><input id="uPass" placeholder="Şifre" /><select id="uRole"><option value="player">Oyuncu</option><option value="staff">Staff</option><option value="coordinator">Koordinatör</option></select><input id="uPos" placeholder="Görev" /><button class="green" onclick="addUser()">+ Ekle</button></div>
+        <table><thead><tr><th>İsim</th><th>Kullanıcı</th><th>Rol</th><th>Görev</th></tr></thead><tbody id="membersTbody"></tbody></table>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><strong>Aidat Listesi (500 TL)</strong><div id="coordAddDueRow" class="row"><input id="dueUser" placeholder="Kullanıcı" style="width:120px" /><input id="dueAmt" value="500 TL" style="width:100px" /><button class="green" onclick="addDue()">+ Aidat</button></div></div>
+        <table><thead><tr><th>Kullanıcı</th><th>Tutar</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="duesTbody"></tbody></table>
+      </div>
+    </div>
+    <div id="teamSchedulePane" class="box hidden">
+      <div id="scheduleAddRow" class="row"><input id="trDate" type="date" value="2026-12-27" /><input id="trTitle" placeholder="İdman başlığı" style="flex:1" /><button class="green" onclick="addTraining()">+ İdman Günü</button></div>
+      <div id="trainingList" class="col"></div>
+    </div>
+    <div id="teamPersonalPane" class="box hidden">
+      <div class="row" style="justify-content:space-between"><div><strong>Kişisel Antrenman</strong><div class="muted" id="personalDriveLbl"></div></div><select id="weekPick" onchange="renderPersonalMedia()"></select></div>
+      <div class="row"><input id="pmDate" type="date" value="2026-12-25" /><input id="pmNote" placeholder="Not (route / flag pull)" style="flex:1" /><input id="pmFile" type="file" accept="video/*,image/*" multiple /><button class="green" onclick="uploadPersonalMedia()">Yükle</button></div>
+      <div id="personalStatus" class="muted"></div>
+      <div id="personalMediaGrid" class="media-grid"></div>
+    </div>
+  </section>
+
+  <!-- MODALS -->
+  <div id="pbModal" class="modal-bg hidden"><div class="modal-box"><div class="row" style="justify-content:space-between"><strong>NEW PLAYBOOK</strong><button class="green" onclick="createPb()">✓</button></div><input id="mPbName" placeholder="Playbook Name" /><div class="row"><select id="mPbSide"><option value="defense">Defense</option><option value="offense">Offense</option></select><div class="row" id="mNumRow"><button data-n="4" onclick="pickNum(4)">4</button><button data-n="5" class="active" onclick="pickNum(5)">5</button><button data-n="6" onclick="pickNum(6)">6</button><button data-n="7" onclick="pickNum(7)">7</button><button data-n="8" onclick="pickNum(8)">8</button><button data-n="9" onclick="pickNum(9)">9</button></div></div><div class="field-grid"><div class="field-card active" data-f="5yard" onclick="pickField('5yard')"><strong>5 Yard Lines</strong><div class="muted">40 × 100</div></div><div class="field-card" data-f="hash" onclick="pickField('hash')"><strong>Hash Marks</strong><div class="muted">40 × 80</div></div><div class="field-card" data-f="none" onclick="pickField('none')"><strong>None</strong><div class="muted">53.3 × 100</div></div></div><button onclick="pbModal.classList.add('hidden')">İptal</button></div></div>
+  <div id="newPlayModal" class="modal-bg hidden"><div class="modal-box"><div class="row" style="justify-content:space-between"><strong id="npHeading">NEW PLAY</strong><button class="green" onclick="createPlayFromModal()">✓</button></div><div class="two-col"><div id="npCatList" class="col" style="background:#11161d;border:1px solid var(--border);border-radius:8px;padding:6px"></div><div class="col"><input id="npName" placeholder="Play Name" /><textarea id="npNotes" rows="3" placeholder="Optional Play Notes"></textarea><div class="row"><span class="badge">Q</span><input id="pnQ" placeholder="Position Note" style="flex:1" /></div><div class="row"><span class="badge">C</span><input id="pnC" placeholder="Position Note" style="flex:1" /></div><div class="row"><span class="badge">X</span><input id="pnX" placeholder="Position Note" style="flex:1" /></div><div class="row"><span class="badge">Y</span><input id="pnY" placeholder="Position Note" style="flex:1" /></div><div class="row"><span class="badge">Z</span><input id="pnZ" placeholder="Position Note" style="flex:1" /></div></div></div><button onclick="newPlayModal.classList.add('hidden')">İptal</button></div></div>
+  <div id="catModal" class="modal-bg hidden"><div class="modal-box"><div class="row" style="justify-content:space-between"><strong id="cmHeading">Edit Categories</strong><button onclick="catModal.classList.add('hidden')">Kapat</button></div><div class="row"><input id="cmInput" placeholder="Enter a New Category Name" style="flex:1" /><button class="green" onclick="cmAdd()">+ Add</button></div><div id="cmList" class="col"></div></div></div>
+  <div id="infoModal" class="modal-bg hidden"><div class="modal-box"><div class="row" style="justify-content:space-between"><strong id="infoTitle">Play Info</strong><button onclick="infoModal.classList.add('hidden')">✕</button></div><div id="infoBody" class="col"></div></div></div>
+
+  <script>
+    const KEY = 'flag_studio_unified_v7';
+    const GAS_URL = 'BURAYA_APPS_SCRIPT_EXEC_URL_YAPISTIR';
+    const GAS_TOKEN = 'PhoenixZr888.';
+
+    const PALETTE = ['#dc2626','#f97316','#eab308','#16a34a','#0d9488','#2563eb','#7c3aed','#ec4899'];
+    const STYLES = ['solid','dashed','zigzag'];
+    const OFF_CATS = ['Run','Pass','Uncategorized'];
+    const DEF_CATS = ['Base','End Zone','Formations','Line','Diamond','Trips','BY Formations','Uncategorized'];
+
+    const makeOffensePlay = (pbId, name, category, routes = {}) => ({
+      id:'p-'+Date.now()+Math.random(), pbId, side:'offense', name, category, notes:'', posNotes:{}, zones:[],
+      players:[
+        {id:'oq',label:'Q',shape:'circle',color:'#dc2626',side:'offense',x:600,y:560,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'ox',label:'X',shape:'circle',color:'#f97316',side:'offense',x:290,y:450,route:routes.X||[{x:290,y:310},{x:240,y:255}],lineStyle:'solid',endCap:'arrow'},
+        {id:'oc',label:'C',shape:'square',color:'#16a34a',side:'offense',x:600,y:450,route:routes.C||[{x:600,y:320},{x:515,y:365}],lineStyle:'dashed',endCap:'arrow'},
+        {id:'oz',label:'Z',shape:'circle',color:'#2563eb',side:'offense',x:790,y:450,route:routes.Z||[{x:790,y:280},{x:725,y:340}],lineStyle:'solid',endCap:'arrow'},
+        {id:'oy',label:'Y',shape:'circle',color:'#9333ea',side:'offense',x:970,y:450,route:routes.Y||[{x:970,y:240}],lineStyle:'dashed',endCap:'arrow'}
+      ]
+    });
+
+    const makeDefensePlay = (pbId, name, category) => ({
+      id:'p-'+Date.now()+Math.random(), pbId, side:'defense', name, category, notes:'', posNotes:{},
+      zones:[
+        {id:'z1',x:195,y:305,w:235,h:120,color:'#b45309'},
+        {id:'z2',x:445,y:390,w:230,h:120,color:'#475569'},
+        {id:'z3',x:675,y:305,w:225,h:120,color:'#0f766e'},
+        {id:'z4',x:695,y:405,w:255,h:125,color:'#7e22ce'}
+      ],
+      players:[
+        {id:'oq',label:'Q',shape:'circle',color:'#64748b',side:'offense',x:600,y:125,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'oy',label:'Y',shape:'circle',color:'#64748b',side:'offense',x:280,y:225,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'oz',label:'Z',shape:'circle',color:'#64748b',side:'offense',x:460,y:225,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'oc',label:'C',shape:'square',color:'#64748b',side:'offense',x:600,y:225,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'ox',label:'X',shape:'circle',color:'#64748b',side:'offense',x:880,y:225,route:[],lineStyle:'solid',endCap:'arrow'},
+        {id:'dc1',label:'C',shape:'triangle',color:'#f97316',side:'defense',x:305,y:365,route:[{x:395,y:365}],lineStyle:'solid',endCap:'arrow'},
+        {id:'dlb',label:'LB',shape:'triangle',color:'#94a3b8',side:'defense',x:535,y:445,route:[{x:595,y:545}],lineStyle:'solid',endCap:'arrow'},
+        {id:'dr',label:'R',shape:'triangle',color:'#dc2626',side:'defense',x:600,y:405,route:[{x:600,y:165}],lineStyle:'solid',endCap:'arrow'},
+        {id:'ds',label:'S',shape:'triangle',color:'#0d9488',side:'defense',x:770,y:360,route:[{x:855,y:360}],lineStyle:'solid',endCap:'arrow'},
+        {id:'dc2',label:'C',shape:'triangle',color:'#9333ea',side:'defense',x:920,y:455,route:[{x:765,y:535}],lineStyle:'solid',endCap:'arrow'}
+      ]
+    });
+
+    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      users:[
+        {name:'Uğur B.',username:'ugur.b',password:'ugur18',role:'staff',position:'Coach'},
+        {name:'Serra Z.',username:'serra.z',password:'serra8',role:'coordinator',position:'Koordinatör'}
+      ],
+      playbooks:[
+        {id:'pb-2027',title:'2027 Defans',side:'defense',playersPerSide:5,fieldStyle:'5yard',archived:false,offCats:[...OFF_CATS],defCats:[...DEF_CATS]},
+        {id:'pb-off',title:'2027 Ofans',side:'offense',playersPerSide:5,fieldStyle:'5yard',archived:false,offCats:[...OFF_CATS],defCats:[...DEF_CATS]}
+      ],
+      plays:[
+        makeDefensePlay('pb-2027','Line Flash (Pembe 11)','Line'),
+        makeDefensePlay('pb-2027','Base Fire (Kırmızı)','Base'),
+        makeOffensePlay('pb-off','ALL HITCH','Pass'),
+        makeOffensePlay('pb-off','CROSS','Pass',{X:[{x:290,y:250},{x:580,y:250}],Z:[{x:790,y:250},{x:460,y:250}]})
+      ],
+      sessions:[{id:'s-1',date:'2026-12-13',title:'pazar ek idman 13 aralık',driveFolder:'FlagStudio/Hudl/2026-12-13',rsvp:{'ugur.b':'yes'}}],
+      dues:[{id:'due-1',username:'ugur.b',amount:'500 TL',paid:true},{id:'due-2',username:'serra.z',amount:'500 TL',paid:true}],
+      downs:[], notes:[{id:'n1',sessionId:'s-1',clipName:'',ts:264.48,author:'ugur.b',text:'first',resolved:false}],
+      drawings:[], personalMedia:[]
+    };
+
+    let currentUser=null, view='login', arch=false, callSheet=false;
+    let curPbId='pb-2027', gridSide='defense', curCat='All', npCat='Base', curPlayId=db.plays[0].id, curSessionId='s-1', curClipName='';
+    let mNum=5, mField='5yard', locked=false, snapGrid=false, backfieldScale=1;
+    let tool='select', selPid='dr', selZid=null, drag=null, animOn=false, animT=0, animRaf=null;
+    let hDraw=false, hTool='arrow', hColor='#ec4899', hDraft=[];
+    let hZoomActive=false, hZoomFactor=2, hZoomBoxOpen=false, hZoomTarget='stage', hBoxPos={x:0.5,y:0.5}, hBoxDrag=null;
+    let hudlPlaylist=[], hudlClipIdx=0;
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const isCoord = () => currentUser?.role === 'coordinator';
+    const canManageSchedule = () => currentUser?.role === 'coordinator' || currentUser?.role === 'staff';
+    const curPb = () => db.playbooks.find(p=>p.id===curPbId);
+    const curCats = () => { const pb=curPb(); return gridSide==='offense' ? (pb.offCats||OFF_CATS) : (pb.defCats||DEF_CATS); };
+    const curPlay = () => db.plays.find(p=>p.id===curPlayId) || db.plays[0];
+    const hasGas = () => GAS_URL && !GAS_URL.includes('BURAYA_APPS_SCRIPT_EXEC_URL_YAPISTIR');
+
+    segMatrix.innerHTML = STYLES.flatMap(st => PALETTE.map(c => {
+      const dash = st==='dashed' ? 'stroke-dasharray="5 4"' : '';
+      const d = st==='zigzag' ? 'M3 13 L9 7 L15 19 L21 7 L27 19 L33 13' : 'M3 13 L33 13';
+      return `<div class="seg-cell" onclick="applyMatrix('${c}','${st}',this)"><svg width="36" height="24"><path d="${d}" stroke="${c}" stroke-width="3" fill="none" ${dash}/></svg></div>`;
+    })).join('');
+
+    function login(){ const u=db.users.find(x=>x.username===lUser.value.trim()&&x.password===lPass.value); if(!u){lErr.textContent='Hatalı giriş';return;} currentUser=u; tUser.textContent=`@${u.username}`; topbar.classList.remove('hidden'); viewLogin.classList.add('hidden'); goHome(); }
+    function logout(){ currentUser=null; document.body.classList.remove('hudl-mode'); topbar.classList.add('hidden'); hideViews(); viewLogin.classList.remove('hidden'); }
+    function hideViews(){ ['viewHome','viewPlaybooks','viewGrid','viewEditor','viewHudl','viewTeam'].forEach(id=>document.getElementById(id).classList.add('hidden')); }
+    function goHome(){ stopAnim(); toggleDrawer(false); document.body.classList.remove('hudl-mode'); tCallSheet.classList.add('hidden'); tFlip.classList.add('hidden'); tTitle.textContent='Flag Studio'; view='home'; hideViews(); viewHome.classList.remove('hidden'); }
+    function goBack(){ toggleDrawer(false); if(view==='editor') openGrid(curPbId); else if(view==='grid') openHub('playbooks'); else goHome(); }
+    function openHub(h){
+      stopAnim(); hideViews(); tCallSheet.classList.add('hidden'); tFlip.classList.add('hidden');
+      document.body.classList.toggle('hudl-mode', h==='hudl');
+      if(h==='playbooks'){ tTitle.textContent='PHOENIX Playbooks'; view='playbooks'; viewPlaybooks.classList.remove('hidden'); renderPBs(); }
+      if(h==='hudl'){ tTitle.textContent='Hudl'; view='hudl'; viewHudl.classList.remove('hidden'); initHudl(); }
+      if(h==='team'){ tTitle.textContent='Takım'; view='team'; viewTeam.classList.remove('hidden'); initTeam(); }
+    }
+
+    function setArch(a){ arch=a; tabAct.classList.toggle('active',!a); tabArch.classList.toggle('active',a); renderPBs(); }
+    function openPbModal(){ pbModal.classList.remove('hidden'); }
+    function pickNum(n){ mNum=n; document.querySelectorAll('#mNumRow button').forEach(b=>b.classList.toggle('active',+b.dataset.n===n)); }
+    function pickField(f){ mField=f; document.querySelectorAll('.field-card').forEach(c=>c.classList.toggle('active',c.dataset.f===f)); }
+    function createPb(){ const title=mPbName.value.trim()||'Yeni Playbook'; const side=mPbSide.value; const pb={id:'pb-'+Date.now(),title,side,playersPerSide:mNum,fieldStyle:mField,archived:false,offCats:[...OFF_CATS],defCats:[...DEF_CATS]}; db.playbooks.unshift(pb); db.plays.unshift(side==='offense'?makeOffensePlay(pb.id,'ALL HITCH','Pass'):makeDefensePlay(pb.id,'Base Fire','Base')); mPbName.value=''; pbModal.classList.add('hidden'); save(); renderPBs(); }
+    function duplicatePb(id){ const src=db.playbooks.find(p=>p.id===id); const copy={...src,id:'pb-'+Date.now(),title:src.title+' (Copy)',offCats:[...(src.offCats||OFF_CATS)],defCats:[...(src.defCats||DEF_CATS)]}; db.playbooks.unshift(copy); db.plays.filter(p=>p.pbId===id).forEach(pl=>db.plays.unshift({...pl,id:'p-'+Date.now()+Math.random(),pbId:copy.id})); save(); renderPBs(); }
+    function toggleArch(id){ const p=db.playbooks.find(x=>x.id===id); p.archived=!p.archived; save(); renderPBs(); }
+    function renderPBs(){ const list=db.playbooks.filter(p=>!!p.archived===arch); pbList.innerHTML=list.map((p,i)=>`<div class="pb-row" onclick="openGrid('${p.id}')"><div class="row"><div class="pb-num">${i+1}</div><strong>${p.title}</strong><span class="badge">${p.side.toUpperCase()} · ${p.playersPerSide||5}v${p.playersPerSide||5}</span></div><div class="row" onclick="event.stopPropagation()"><button class="icon-btn" onclick="window.print()">🖨</button><button class="icon-btn" onclick="duplicatePb('${p.id}')">⧉</button><button class="icon-btn" onclick="toggleArch('${p.id}')">${p.archived?'↺':'☰'}</button></div></div>`).join(''); }
+
+    function openGrid(pbId){ stopAnim(); curPbId=pbId; const pb=curPb(); gridSide=pb.side||'defense'; curCat='All'; callSheet=false; view='grid'; tCallSheet.classList.remove('hidden'); tFlip.classList.add('hidden'); tTitle.textContent=pb.title; hideViews(); viewGrid.classList.remove('hidden'); renderGrid(); }
+    function switchGridSide(side){ gridSide=side; curCat='All'; renderGrid(); }
+    function toggleCallSheet(){ callSheet=!callSheet; cardsArea.classList.toggle('callsheet',callSheet); }
+    function renderGrid(){ const pb=curPb(); const cats=curCats(); sideOff.classList.toggle('active',gridSide==='offense'); sideDef.classList.toggle('active',gridSide==='defense'); const sidePlays=db.plays.filter(p=>p.pbId===pb.id&&p.side===gridSide); const allLabel=gridSide==='offense'?'All Offensive Plays':'All Defensive Plays'; catList.innerHTML=[['All',allLabel],...cats.map(c=>[c,c])].map(([k,l])=>`<div class="cat-item ${k===curCat?'active':''}" onclick="curCat='${k}';renderGrid()"><span>${l}</span><span>${k==='All'?sidePlays.length:sidePlays.filter(p=>p.category===k).length}</span></div>`).join(''); const vis=sidePlays.filter(p=>curCat==='All'||p.category===curCat); cardsArea.innerHTML=`<div class="add-tile" onclick="openNewPlayModal()">+ NEW ${gridSide==='offense'?'OFFENSIVE':'DEFENSIVE'} PLAY</div>`+vis.map((p,i)=>`<div class="play-tile" onclick="openEditor('${p.id}')"><div class="tile-top"><span>${i+1}</span><span>${p.category}</span></div><svg viewBox="0 0 1200 660" style="width:100%;display:block;background:#1f2732">${drawPlay(p,false,null)}</svg><div class="tile-name"><span>${p.name}</span><button style="padding:1px 6px" onclick="event.stopPropagation();openPlayInfo('${p.id}')">i</button></div></div>`).join(''); }
+    function openNewPlayModal(){ const cats=curCats(); npCat=curCat==='All'?(cats[0]||'Base'):curCat; npHeading.textContent=gridSide==='offense'?'NEW OFFENSIVE PLAY':'NEW DEFENSIVE PLAY'; npName.value=''; npNotes.value=''; ['Q','C','X','Y','Z'].forEach(k=>document.getElementById('pn'+k).value=''); npCatList.innerHTML=cats.map(c=>`<div class="cat-item ${c===npCat?'active':''}" onclick="npCat='${c}';openNewPlayModal()">${c}</div>`).join(''); newPlayModal.classList.remove('hidden'); }
+    function createPlayFromModal(){ const pb=curPb(); const name=npName.value.trim()||`${npCat} Play`; const p=gridSide==='offense'?makeOffensePlay(pb.id,name,npCat):makeDefensePlay(pb.id,name,npCat); p.notes=npNotes.value.trim(); p.posNotes={Q:pnQ.value.trim(),C:pnC.value.trim(),X:pnX.value.trim(),Y:pnY.value.trim(),Z:pnZ.value.trim()}; db.plays.unshift(p); newPlayModal.classList.add('hidden'); save(); openEditor(p.id); }
+    function openCatModal(){ cmHeading.textContent=gridSide==='offense'?'Offensive Categories':'Defensive Categories'; cmInput.value=''; renderCatModal(); catModal.classList.remove('hidden'); }
+    function renderCatModal(){ const cats=curCats(); cmList.innerHTML=cats.map((c,i)=>`<div class="row" style="justify-content:space-between;background:#11161d;padding:7px 10px;border-radius:7px"><span><b>${i+1}</b> ${c}</span><button onclick="cmDel('${c}')">Sil</button></div>`).join(''); }
+    function cmAdd(){ const v=cmInput.value.trim(); if(!v)return; const pb=curPb(); const arr=gridSide==='offense'?pb.offCats:pb.defCats; if(!arr.includes(v))arr.push(v); cmInput.value=''; save(); renderCatModal(); renderGrid(); }
+    function cmDel(c){ const pb=curPb(); if(gridSide==='offense')pb.offCats=pb.offCats.filter(x=>x!==c); else pb.defCats=pb.defCats.filter(x=>x!==c); if(curCat===c)curCat='All'; save(); renderCatModal(); renderGrid(); }
+    function openPlayInfo(id){ const p=id?db.plays.find(x=>x.id===id):curPlay(); infoTitle.textContent=p.name; infoBody.innerHTML=`<div>Side: <b>${p.side.toUpperCase()}</b> · Category: <b>${p.category}</b></div><div>Notes: ${p.notes||'-'}</div><div class="muted">${JSON.stringify(p.posNotes||{})}</div>`; infoModal.classList.remove('hidden'); }
+
+    function openEditor(id){ curPlayId=id; view='editor'; locked=false; tCallSheet.classList.add('hidden'); tFlip.classList.remove('hidden'); const p=curPlay(); p.zones=p.zones||[]; gridSide=p.side; tTitle.textContent=p.name; eName.value=p.name; eNotes.value=p.notes||''; eCat.innerHTML=curCats().map(c=>`<option ${c===p.category?'selected':''}>${c}</option>`).join(''); selPid=p.players.find(x=>x.side===p.side)?.id||p.players[0]?.id||''; selZid=p.zones[0]?.id||null; syncLock(); syncSel(); hideViews(); viewEditor.classList.remove('hidden'); renderBoard(); }
+    function cyclePlay(dir){ const pb=curPb(); const list=db.plays.filter(p=>p.pbId===pb.id&&p.side===gridSide); if(!list.length)return; const idx=list.findIndex(p=>p.id===curPlayId); openEditor(list[(idx+dir+list.length)%list.length].id); }
+    function toggleLock(){ locked=!locked; syncLock(); }
+    function syncLock(){ btnLock.textContent=locked?'🔒':'🔓'; lockPill.classList.toggle('hidden',!locked); }
+    function toggleFieldOpts(){ fieldOptsPanel.classList.toggle('hidden'); }
+    function toggleLight(){ board.classList.toggle('light'); }
+    function toggleDrawer(f){ const el=document.getElementById('edSide'); el.classList.toggle('open',typeof f==='boolean'?f:!el.classList.contains('open')); }
+    function setDock(t){ dockBtnSym.classList.toggle('active',t==='symbol'); dockBtnTpl.classList.toggle('active',t==='templates'); dockSymbol.classList.toggle('hidden',t!=='symbol'); dockTemplates.classList.toggle('hidden',t!=='templates'); }
+    function setTool(t){ tool=t; tSel.classList.toggle('active',t==='select'); tRoute.classList.toggle('active',t==='route'); tZone.classList.toggle('active',t==='zone'); mSel.classList.toggle('active',t==='select'); mRoute.classList.toggle('active',t==='route'); }
+    function syncSel(){ const p=curPlay(), pl=p.players.find(x=>x.id===selPid); selLabel.textContent=pl?`Seçili: ${pl.label} (${pl.side})`:'Seçili: -'; if(pl){p.posNotes=p.posNotes||{};ePosNote.value=p.posNotes[pl.label]||'';} }
+    function applyMatrix(c,st,el){ if(locked)return; document.querySelectorAll('.seg-cell').forEach(x=>x.classList.remove('active')); el.classList.add('active'); const pl=curPlay().players.find(x=>x.id===selPid); if(pl){pl.color=c;pl.lineStyle=st;save();renderBoard();} }
+    function setShape(sh){ if(locked)return; const pl=curPlay().players.find(x=>x.id===selPid); if(pl){pl.shape=sh;save();renderBoard();} }
+    function setEndCap(c){ if(locked)return; const pl=curPlay().players.find(x=>x.id===selPid); if(pl){pl.endCap=c;save();renderBoard();} }
+    function setZoneColor(c){ if(locked)return; const p=curPlay(); p.zones=p.zones||[]; const z=p.zones.find(x=>x.id===selZid); if(z){z.color=c;save();renderBoard();} }
+    function applyTpl(n){ if(locked)return; const pl=curPlay().players.find(x=>x.id===selPid); if(!pl)return; const d=pl.side==='defense'?1:-1; const t={0:[{x:pl.x,y:120}],1:[{x:pl.x,y:pl.y+d*90},{x:pl.x+160,y:pl.y+d*210}],2:[{x:pl.x,y:pl.y+d*130},{x:pl.x+(pl.x<600?-190:190),y:pl.y+d*130}],3:[{x:pl.x,y:pl.y+d*180},{x:pl.x+45,y:pl.y+d*145}],4:[{x:pl.x,y:pl.y+d*150},{x:pl.x+140,y:110}],5:[{x:pl.x,y:pl.y+d*160},{x:pl.x-150,y:110}],6:[{x:pl.x,y:pl.y+d*50},{x:pl.x+240,y:pl.y+d*50}],7:[{x:pl.x,y:pl.y+d*110}],8:[{x:pl.x,y:pl.y+d*220}],9:[{x:pl.x+120,y:pl.y+d*90}]}; pl.route=t[n]||[]; save(); renderBoard(); }
+    function undoRoute(){ if(locked)return; const pl=curPlay().players.find(x=>x.id===selPid); if(pl?.route?.length){pl.route.pop();save();renderBoard();} }
+    function clearRoute(){ if(locked)return; const pl=curPlay().players.find(x=>x.id===selPid); if(pl){pl.route=[];save();renderBoard();} }
+    function delZone(){ if(locked)return; const p=curPlay(); if(!p)return; p.zones=p.zones||[]; if(!selZid&&p.zones.length)selZid=p.zones[p.zones.length-1].id; p.zones=p.zones.filter(z=>z.id!==selZid); selZid=p.zones[0]?.id||null; save(); renderBoard(); }
+    window.addEventListener('keydown',e=>{ if(view!=='editor'||locked)return; if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return; if((e.key==='Delete'||e.key==='Backspace')&&selZid){e.preventDefault();delZone();} });
+    function flipPlay(){ stopAnim(); const p=curPlay(); p.zones=p.zones||[]; p.players.forEach(pl=>{pl.x=1200-pl.x;pl.route=pl.route.map(pt=>({x:1200-pt.x,y:pt.y}));}); p.zones.forEach(z=>z.x=1200-z.x-z.w); save(); renderBoard(); }
+    function savePlay(){ const p=curPlay(), pl=p.players.find(x=>x.id===selPid); p.name=eName.value.trim()||'Play'; p.category=eCat.value; p.notes=eNotes.value; p.posNotes=p.posNotes||{}; if(pl)p.posNotes[pl.label]=ePosNote.value; tTitle.textContent=p.name; save(); }
+
+    function pointOnRoute(pts,t){ if(pts.length<2)return pts[0]; const segs=[];let tot=0; for(let i=0;i<pts.length-1;i++){const len=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y)||1;segs.push({a:pts[i],b:pts[i+1],len});tot+=len;} let d=t*tot; for(const s of segs){if(d<=s.len){const r=d/s.len;return{x:s.a.x+(s.b.x-s.a.x)*r,y:s.a.y+(s.b.y-s.a.y)*r};}d-=s.len;} return pts[pts.length-1]; }
+    function stepAnim(delta){ animT=Math.max(0,Math.min(1,animT+delta)); renderBoard(); }
+    function toggleAnim(){ if(animOn){stopAnim();return;} animOn=true; btnAnim.textContent='⏸'; const tick=()=>{if(!animOn)return;animT+=0.012;if(animT>=1){if(chkLoop.checked)animT=0;else{animT=1;animOn=false;btnAnim.textContent='▶';renderBoard();return;}}renderBoard();animRaf=requestAnimationFrame(tick);}; animRaf=requestAnimationFrame(tick); }
+    function stopAnim(){ animOn=false; cancelAnimationFrame(animRaf); animT=0; if(typeof btnAnim!=='undefined')btnAnim.textContent='▶'; if(view==='editor')renderBoard(); }
+    function resetAnim(){ stopAnim(); }
+    function zig(pts){let d=`M ${pts[0].x} ${pts[0].y}`;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,n=Math.max(2,Math.floor(len/18)),nx=-dy/len*7,ny=dx/len*7;for(let s=1;s<=n;s++)d+=` L ${(a.x+dx*s/n+(s<n?(s%2?nx:-nx):0)).toFixed(1)} ${(a.y+dy*s/n+(s<n?(s%2?ny:-ny):0)).toFixed(1)}`;}return d;}
+    function capSVG(prev,last,color,cap){if(!prev||!last||cap==='dot')return`<circle cx="${last.x}" cy="${last.y}" r="6" fill="${color}"/>`;const ang=Math.atan2(last.y-prev.y,last.x-prev.x);if(cap==='block'){const nx=-Math.sin(ang)*12,ny=Math.cos(ang)*12;return`<line x1="${last.x-nx}" y1="${last.y-ny}" x2="${last.x+nx}" y2="${last.y+ny}" stroke="${color}" stroke-width="5"/>`;}return`<polygon points="${last.x},${last.y} ${last.x+Math.cos(ang+2.6)*16},${last.y+Math.sin(ang+2.6)*16} ${last.x+Math.cos(ang-2.6)*16},${last.y+Math.sin(ang-2.6)*16}" fill="${color}"/>`;}
+
+    function drawPlay(p,inter,t){
+      const pb=db.playbooks.find(x=>x.id===p.pbId); const fStyle=pb?.fieldStyle||'5yard';
+      let s='';
+      if(p.side==='defense'){
+        if(fStyle!=='none') s+=`<line x1="80" y1="225" x2="1120" y2="225" stroke="#94a3b8" stroke-width="2"/><text x="58" y="230" fill="#94a3b8" font-size="13">5</text><text x="1132" y="230" fill="#94a3b8" font-size="13">5</text><line x1="80" y1="365" x2="1120" y2="365" stroke="#475569" stroke-width="1.5"/><text x="54" y="370" fill="#64748b" font-size="13">10</text><line x1="80" y1="505" x2="1120" y2="505" stroke="#475569" stroke-width="1.5"/><text x="54" y="510" fill="#64748b" font-size="13">15</text>`;
+      } else {
+        if(fStyle!=='none') s+=`<line x1="80" y1="450" x2="1120" y2="450" stroke="#94a3b8" stroke-width="2.5"/><line x1="80" y1="315" x2="1120" y2="315" stroke="#475569" stroke-width="1.5" stroke-dasharray="10 8"/>`;
+      }
+      if(fStyle==='hash') s+=`<line x1="440" y1="90" x2="440" y2="620" stroke="#475569" stroke-dasharray="6 14"/><line x1="760" y1="90" x2="760" y2="620" stroke="#475569" stroke-dasharray="6 14"/>`;
+      (p.zones||[]).forEach(z=>{const sel=inter&&z.id===selZid?'stroke="#fff" stroke-width="3"':'stroke="none"';s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4" fill="${z.color}" fill-opacity="0.55" ${sel} data-zid="${z.id}"/>`;if(inter&&z.id===selZid)s+=`<rect x="${z.x+z.w-12}" y="${z.y+z.h-12}" width="14" height="14" fill="#fff" data-rzid="${z.id}"/>`;});
+      const hideOpp=inter&&typeof chkHideOpp!=='undefined'&&chkHideOpp.checked;
+      p.players.forEach(pl=>{
+        if(hideOpp&&pl.side!==p.side)return;
+        const anchorY=p.side==='defense'?225:450;
+        const sc=inter?backfieldScale:1;
+        const baseY=anchorY+(pl.y-anchorY)*sc;
+        const pts=[{x:pl.x,y:baseY},...pl.route.map(pt=>({x:pt.x,y:anchorY+(pt.y-anchorY)*sc}))];
+        if(pts.length>1){s+=pl.lineStyle==='zigzag'?`<path d="${zig(pts)}" fill="none" stroke="${pl.color}" stroke-width="4"/>`:`<polyline points="${pts.map(pt=>pt.x+','+pt.y).join(' ')}" fill="none" stroke="${pl.color}" stroke-width="4" ${pl.lineStyle==='dashed'?'stroke-dasharray="12 8"':''}/>`;s+=capSVG(pts[pts.length-2],pts[pts.length-1],pl.color,pl.endCap||'arrow');}
+        let pos=pts[0]; if(t!=null&&pts.length>1)pos=pointOnRoute(pts,t);
+        const st=inter&&pl.id===selPid?'stroke="#fff" stroke-width="4"':'stroke="#0f172a" stroke-width="2"';
+        if(pl.shape==='square')s+=`<rect x="${pos.x-22}" y="${pos.y-22}" width="44" height="44" rx="5" fill="${pl.color}" ${st} data-pid="${pl.id}"/>`;
+        else if(pl.shape==='triangle')s+=`<polygon points="${pos.x},${pos.y-26} ${pos.x-26},${pos.y+20} ${pos.x+26},${pos.y+20}" fill="${pl.color}" ${st} data-pid="${pl.id}"/>`;
+        else s+=`<circle cx="${pos.x}" cy="${pos.y}" r="23" fill="${pl.color}" ${st} data-pid="${pl.id}"/>`;
+        s+=`<text x="${pos.x}" y="${pos.y+6}" text-anchor="middle" fill="#fff" font-weight="800" font-size="15" pointer-events="none">${pl.label}</text>`;
+      });
+      return s;
+    }
+    function renderBoard(){ board.innerHTML=drawPlay(curPlay(),true,animOn||animT>0?animT:null); }
+    function ptOf(svg,e,h=660){const r=svg.getBoundingClientRect();let x=((e.clientX-r.left)/r.width)*1200,y=((e.clientY-r.top)/r.height)*h;if(snapGrid){x=Math.round(x/20)*20;y=Math.round(y/20)*20;}return{x:Math.round(x),y:Math.round(y)};}
+    board.addEventListener('pointerdown',e=>{
+      if(animOn)return;const p=curPlay();p.zones=p.zones||[];const pt=ptOf(board,e),rzid=e.target.dataset.rzid,zid=e.target.dataset.zid,pid=e.target.dataset.pid;
+      if(pid){selPid=pid;syncSel();if(!locked&&tool==='select')drag={kind:'player',pl:p.players.find(x=>x.id===pid)};renderBoard();return;}
+      if(locked)return;
+      if(rzid){const z=p.zones.find(x=>x.id===rzid);drag={kind:'resize',z,sx:pt.x,sy:pt.y,sw:z.w,sh:z.h};return;}
+      if(tool==='route'){const pl=p.players.find(x=>x.id===selPid);if(pl){pl.route.push(pt);save();renderBoard();}return;}
+      if(tool==='zone'){const z={id:'z-'+Date.now(),x:pt.x-110,y:pt.y-60,w:220,h:120,color:eZoneColor.value};p.zones.push(z);selZid=z.id;setTool('select');save();renderBoard();return;}
+      if(zid){selZid=zid;const z=p.zones.find(x=>x.id===zid);eZoneColor.value=z.color;drag={kind:'zone',z,dx:pt.x-z.x,dy:pt.y-z.y};renderBoard();}
+    });
+    board.addEventListener('pointermove',e=>{if(!drag||locked)return;const pt=ptOf(board,e);if(drag.kind==='player'){drag.pl.x=pt.x;drag.pl.y=pt.y;}if(drag.kind==='zone'){drag.z.x=pt.x-drag.dx;drag.z.y=pt.y-drag.dy;}if(drag.kind==='resize'){drag.z.w=Math.max(60,drag.sw+(pt.x-drag.sx));drag.z.h=Math.max(50,drag.sh+(pt.y-drag.sy));}renderBoard();});
+    window.addEventListener('pointerup',()=>{if(drag){drag=null;save();}});
+
+    // Drive Bridge
+    async function ensureDriveFolder(module, sub1, sub2){
+      if(!hasGas()) return { ok:false, error:'GAS_URL ayarlanmamış' };
+      const res = await fetch(GAS_URL, { method:'POST', body:JSON.stringify({ token:GAS_TOKEN, action:'ensureFolder', module, sub1, sub2 }) });
+      return res.json();
+    }
+    function fileToBase64(file){
+      return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(String(r.result).split(',')[1]); r.onerror=reject; r.readAsDataURL(file); });
+    }
+    async function uploadBatchToDrive({ files, module, sub1, sub2, onProgress }){
+      const list = Array.from(files||[]);
+      if(!list.length) return [];
+      if(!hasGas()) return list.map(f=>({ ok:false, skipped:true, name:f.name }));
+      const folderRes = await ensureDriveFolder(module, sub1, sub2);
+      if(!folderRes.ok) throw new Error(folderRes.error||'Klasör açılamadı');
+      const folderId = folderRes.folderId, results = [];
+      let done = 0, idx = 0;
+      async function worker(){
+        while(idx < list.length){
+          const i = idx++, f = list[i], base64 = await fileToBase64(f);
+          const res = await fetch(GAS_URL, { method:'POST', body:JSON.stringify({ token:GAS_TOKEN, folderId, fileName:f.name, mimeType:f.type, base64 }) });
+          results[i] = await res.json();
+          done++;
+          if(onProgress) onProgress(done, list.length, results[i]);
+        }
+      }
+      await Promise.all([worker(), worker(), worker()]);
+      return results;
+    }
+    async function syncPlaybookToDrive(){
+      const pb = curPb();
+      if(!hasGas()){ alert('Önce GAS_URL girin; şimdilik JSON Export indirildi.'); exportDB(); return; }
+      const payload = { playbook:pb, plays:db.plays.filter(p=>p.pbId===pb.id), dues:db.dues, sessions:db.sessions };
+      const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      const file = new File([blob], `${pb.title.replace(/\s+/g,'_')}_backup.json`, {type:'application/json'});
+      const res = await uploadBatchToDrive({ files:[file], module:'Playbooks', sub1:pb.title });
+      alert(res[0]?.ok ? `Drive'a yedeklendi: FlagStudio/Playbooks/${pb.title}` : 'Yedekleme başarısız');
+    }
+
+    // Hudl + Drive
+    function initHudl(){ hSessionPick.innerHTML=db.sessions.map(s=>`<option value="${s.id}">${s.date} — ${s.title}</option>`).join(''); hSessionPick.value=curSessionId; selectHudlSession(curSessionId); hPlayPick.innerHTML='<option value="">Oyun bağla</option>'+db.plays.map(p=>`<option value="${p.id}">[${p.side==='offense'?'OFF':'DEF'}] ${p.name}</option>`).join(''); renderDowns(); renderNotes(); syncZoomUI(); }
+    function selectHudlSession(id){ curSessionId=id; const s=db.sessions.find(x=>x.id===id); if(!s)return; hTitle.textContent=s.title; hDrivePath.textContent=s.driveFolder||`FlagStudio/Hudl/${s.date}`; if(s.videoDataUrl)hVid.src=s.videoDataUrl; syncHudl(); renderDowns(); renderNotes(); }
+    function setHudlSourceMode(mode){ const isDrive=mode==='drive'; btnModeUpload.classList.toggle('active',!isDrive); btnModeDrive.classList.toggle('active',isDrive); hUploadBox.classList.toggle('hidden',isDrive); hDriveBox.classList.toggle('hidden',!isDrive); if(isDrive)loadHudlDriveFolders(); }
+    async function loadHudlDriveFolders(){
+      if(!hasGas()){ hClipList.innerHTML='<div class="muted">GAS_URL tanımlanmamış.</div>'; return; }
+      const res = await fetch(`${GAS_URL}?token=${encodeURIComponent(GAS_TOKEN)}&action=listHudlFolders`);
+      const data = await res.json();
+      if(!data.ok) return;
+      hDriveFolderPick.innerHTML = (data.folders||[]).map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+      if(data.folders?.[0]) loadHudlFolderClips(data.folders[0].id);
+    }
+    async function loadHudlFolderClips(folderId){
+      const res = await fetch(`${GAS_URL}?token=${encodeURIComponent(GAS_TOKEN)}&action=list&folderId=${encodeURIComponent(folderId)}`);
+      const data = await res.json();
+      hudlPlaylist = data.ok ? (data.files||[]) : [];
+      hudlClipIdx = 0;
+      renderHudlPlaylist();
+      if(hudlPlaylist[0]) playHudlClip(0);
+    }
+    function playHudlClip(idx){
+      const c = hudlPlaylist[idx]; if(!c) return;
+      hudlClipIdx = idx; curClipName = c.name; hTitle.textContent = c.name;
+      hVid.src = c.streamUrl; hVid.play().catch(()=>{});
+      renderHudlPlaylist(); renderDowns(); renderNotes(); syncHudl();
+    }
+    function renderHudlPlaylist(){
+      hClipList.innerHTML = hudlPlaylist.map((c,i)=>`<button class="down-btn ${i===hudlClipIdx?'active':''}" onclick="playHudlClip(${i})"><span>${i+1}. ${c.name}</span><span class="muted">Analiz</span></button>`).join('') || '<div class="muted">Klasörde video yok.</div>';
+    }
+    async function handleHudlUpload(e){
+      const files = Array.from(e.target.files||[]); if(!files.length) return;
+      const s = db.sessions.find(x=>x.id===curSessionId) || db.sessions[0];
+      curClipName = files[0].name; hTitle.textContent = files[0].name;
+      hVid.src = URL.createObjectURL(files[0]);
+      if(files[0].size < 25*1024*1024){ const r=new FileReader(); r.onload=()=>{s.videoDataUrl=r.result;save();}; r.readAsDataURL(files[0]); }
+      if(hasGas()){
+        hClock.textContent = `0/${files.length} Drive'a yükleniyor...`;
+        await uploadBatchToDrive({ files, module:'Hudl', sub1:s.date, onProgress:(d,t)=>{ hClock.textContent=`${d}/${t} Drive'a yüklendi`; } });
+      }
+      syncHudl();
+    }
+
+    const fmt = t => { const m=Math.floor(t/60), s=(t%60).toFixed(2).padStart(5,'0'); return `${String(m).padStart(2,'0')}:${s}`; };
+    function setHudlTool(t){ hTool=t; ['Arrow','Line','Circle','Free'].forEach(k=>document.getElementById('ht'+k).classList.toggle('active',k.toLowerCase()===t)); }
+    function hudlArrowSVG(a,b,color){ const ang=Math.atan2(b.y-a.y,b.x-a.x); const p1=`${b.x},${b.y}`; const p2=`${(b.x+Math.cos(ang+2.55)*24).toFixed(1)},${(b.y+Math.sin(ang+2.55)*24).toFixed(1)}`; const p3=`${(b.x+Math.cos(ang-2.55)*24).toFixed(1)},${(b.y+Math.sin(ang-2.55)*24).toFixed(1)}`; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="5" stroke-linecap="round"/><polygon points="${p1} ${p2} ${p3}" fill="${color}"/>`; }
+    function syncHudl(){
+      hClock.textContent=`${fmt(hVid.currentTime||0)} / ${fmt(hVid.duration||0)}`;
+      const near=db.drawings.filter(d=>d.sessionId===curSessionId&&(d.clipName||'')===(curClipName||'')&&Math.abs(d.ts-hVid.currentTime)<1.2);
+      hOverlay.innerHTML=near.map(d=>{
+        if(d.type==='circle') return `<circle cx="${d.a.x}" cy="${d.a.y}" r="45" fill="none" stroke="${d.color}" stroke-width="5"/>`;
+        if(d.type==='free') return `<polyline points="${d.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${d.color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if(d.type==='arrow') return hudlArrowSVG(d.a,d.b,d.color);
+        return `<line x1="${d.a.x}" y1="${d.a.y}" x2="${d.b.x}" y2="${d.b.y}" stroke="${d.color}" stroke-width="5" stroke-linecap="round"/>`;
+      }).join('');
+      syncZoomUI();
+    }
+    function toggleDraw(){ hVid.pause(); hDraw=!hDraw; hOverlay.classList.toggle('drawing',hDraw); btnDraw.classList.toggle('active',hDraw); }
+    function clearFrameDraw(){ db.drawings=db.drawings.filter(d=>!(d.sessionId===curSessionId&&(d.clipName||'')===(curClipName||'')&&Math.abs(d.ts-hVid.currentTime)<1.2)); save(); syncHudl(); }
+    hOverlay.addEventListener('pointerdown',e=>{if(!hDraw)return;hDraft=[ptOf(hOverlay,e,675)];if(hTool==='circle'){db.drawings.push({sessionId:curSessionId,clipName:curClipName,ts:hVid.currentTime,type:'circle',a:hDraft[0],color:hColor});save();syncHudl();}});
+    hOverlay.addEventListener('pointermove',e=>{if(hDraw&&hTool==='free'&&hDraft.length)hDraft.push(ptOf(hOverlay,e,675));});
+    hOverlay.addEventListener('pointerup',e=>{if(!hDraw||!hDraft.length)return;const b=ptOf(hOverlay,e,675);if(hTool==='free')db.drawings.push({sessionId:curSessionId,clipName:curClipName,ts:hVid.currentTime,type:'free',pts:hDraft,color:hColor});else if(hTool!=='circle')db.drawings.push({sessionId:curSessionId,clipName:curClipName,ts:hVid.currentTime,type:hTool,a:hDraft[0],b,color:hColor});hDraft=[];save();syncHudl();});
+
+    function syncZoomUI(){
+      btnZoom.classList.toggle('active',hZoomActive); btnZoomBox.classList.toggle('active',hZoomBoxOpen);
+      [2,4,6].forEach(n=>{const el=document.getElementById('z'+n);if(el)el.classList.toggle('active',hZoomActive&&hZoomFactor===n);});
+      hZoomBox.classList.toggle('hidden',!hZoomBoxOpen); hZoomBox.classList.toggle('selected',hZoomBoxOpen&&hZoomTarget==='box');
+      hZoomBoxTag.textContent=`Kutu · x${hZoomFactor}`;
+      const stage=hVid.parentElement, boxW=240, boxH=150;
+      hZoomBox.style.left=`${hBoxPos.x*stage.clientWidth-boxW/2}px`; hZoomBox.style.top=`${hBoxPos.y*stage.clientHeight-boxH/2}px`;
+      if(hZoomActive&&hZoomTarget==='stage'){
+        const ox=(hBoxPos.x*100).toFixed(1)+'%', oy=(hBoxPos.y*100).toFixed(1)+'%';
+        hVid.style.transformOrigin=`${ox} ${oy}`; hVid.style.transform=`scale(${hZoomFactor})`;
+        hOverlay.style.transformOrigin=`${ox} ${oy}`; hOverlay.style.transform=`scale(${hZoomFactor})`;
+      } else { hVid.style.transform='scale(1)'; hOverlay.style.transform='scale(1)'; }
+      if(!hZoomBoxOpen){ hZoomLens.innerHTML=''; return; }
+      const scale=hZoomActive?hZoomFactor:2, cx=hBoxPos.x*stage.clientWidth, cy=hBoxPos.y*stage.clientHeight;
+      const tx=boxW/2-cx*scale, ty=boxH/2-cy*scale;
+      let clone=hZoomLens.querySelector('video');
+      if(!clone){clone=document.createElement('video');clone.muted=true;clone.playsInline=true;hZoomLens.appendChild(clone);}
+      if(hVid.currentSrc&&clone.src!==hVid.currentSrc)clone.src=hVid.currentSrc;
+      if(Math.abs(clone.currentTime-hVid.currentTime)>0.15){try{clone.currentTime=hVid.currentTime;}catch(_){}}
+      clone.style.cssText=`position:absolute;left:0;top:0;width:${stage.clientWidth}px;height:${stage.clientHeight}px;transform-origin:0 0;transform:translate(${tx}px,${ty}px) scale(${scale})`;
+    }
+    function toggleZoomMode(){ if(hZoomActive){hZoomActive=false;hZoomTarget='stage';hBoxPos={x:0.5,y:0.5};syncZoomUI();return;} hZoomActive=true;if(!hZoomBoxOpen)hZoomTarget='stage';syncZoomUI(); }
+    function setZoomFactor(f){ hZoomFactor=f;hZoomActive=true;syncZoomUI(); }
+    function toggleZoomBox(){ hZoomBoxOpen=!hZoomBoxOpen;hZoomTarget=hZoomBoxOpen?'box':'stage';if(hZoomBoxOpen)hZoomActive=true;syncZoomUI(); }
+    function startBoxDrag(e){ if(hDraw)return;e.stopPropagation();hZoomTarget='box';const stage=hVid.parentElement;hBoxDrag={stage,pointerId:e.pointerId};hZoomBox.setPointerCapture(e.pointerId);syncZoomUI(); }
+    window.addEventListener('pointermove',e=>{if(!hBoxDrag||hBoxDrag.pointerId!==e.pointerId)return;const r=hBoxDrag.stage.getBoundingClientRect();hBoxPos.x=Math.max(0.05,Math.min(0.95,(e.clientX-r.left)/r.width));hBoxPos.y=Math.max(0.05,Math.min(0.95,(e.clientY-r.top)/r.height));syncZoomUI();});
+    window.addEventListener('pointerup',e=>{if(hBoxDrag&&hBoxDrag.pointerId===e.pointerId)hBoxDrag=null;});
+
+    function setHudlTab(t){ hAnaTab.classList.toggle('hidden',t!=='ana'); hNotTab.classList.toggle('hidden',t!=='not'); pillAna.classList.toggle('active',t==='ana'); pillNot.classList.toggle('active',t==='not'); }
+    function addDown(){ const list=db.downs.filter(d=>d.sessionId===curSessionId); db.downs.push({id:'d-'+Date.now(),sessionId:curSessionId,clipName:curClipName,clipIdx:hudlClipIdx,n:list.length+1,ts:hVid.currentTime,playId:hPlayPick.value||null,player:hPlayer.value.trim()}); save(); renderDowns(); }
+    function renderDowns(){ const list=db.downs.filter(d=>d.sessionId===curSessionId); hDownCount.textContent=`${list.length} down`; hDownList.innerHTML=list.map(d=>{const p=db.plays.find(x=>x.id===d.playId);return`<button class="down-btn" onclick="openDown('${d.id}')"><span>${d.n}. down · ${d.clipName?d.clipName+' · ':''}${fmt(d.ts)}</span><span class="muted">${p?p.name:''} ${d.player||''}</span></button>`;}) .join(''); }
+    function openDown(id){ const d=db.downs.find(x=>x.id===id); if(!d)return; if(d.clipName&&hudlPlaylist.length){ const idx=hudlPlaylist.findIndex(c=>c.name===d.clipName); if(idx>=0&&idx!==hudlClipIdx){playHudlClip(idx);} } hVid.currentTime=d.ts; hVid.play().catch(()=>{}); const p=db.plays.find(x=>x.id===d.playId); hLinkedName.textContent=p?p.name:'Bağlı oyun seçilmemiş'; hMiniBoard.innerHTML=p?drawPlay(p,false,null):''; }
+    function addNote(){ const t=hNoteTxt.value.trim(); if(!t)return; db.notes.unshift({id:'n-'+Date.now(),sessionId:curSessionId,clipName:curClipName,ts:hKeepTs.checked?hVid.currentTime:null,author:currentUser.username,text:t,resolved:false}); hNoteTxt.value=''; save(); renderNotes(); }
+    function resolveNotes(){ db.notes.filter(n=>n.sessionId===curSessionId).forEach(n=>n.resolved=true); save(); renderNotes(); }
+    function renderNotes(){ const list=db.notes.filter(n=>n.sessionId===curSessionId); hNoteList.innerHTML=list.map(n=>`<div class="note-box" style="opacity:${n.resolved?0.6:1}" onclick="${n.ts!=null?`hVid.currentTime=${n.ts}`:''}"><div class="row" style="justify-content:space-between"><span>${n.clipName?`<span class="badge">${n.clipName}</span> `:''}${n.ts!=null?`<b style="color:#c4b5fd">${fmt(n.ts)}</b> `:''}<b>${n.author}</b></span><span class="muted">${n.resolved?'Çözüldü':'Açık'}</span></div><div>${n.text}</div></div>`).join(''); }
+
+    // Team
+    function initTeam(){ coordAddUserRow.classList.toggle('hidden',!isCoord()); coordAddDueRow.classList.toggle('hidden',!isCoord()); scheduleAddRow.classList.toggle('hidden',!canManageSchedule()); setTeamTab('members'); }
+    function setTeamTab(tab){ tmMembers.classList.toggle('active',tab==='members'); tmSchedule.classList.toggle('active',tab==='schedule'); tmPersonal.classList.toggle('active',tab==='personal'); teamMembersPane.classList.toggle('hidden',tab!=='members'); teamSchedulePane.classList.toggle('hidden',tab!=='schedule'); teamPersonalPane.classList.toggle('hidden',tab!=='personal'); if(tab==='members'){renderMembers();renderDues();} if(tab==='schedule')renderTrainings(); if(tab==='personal')initPersonal(); }
+    function addUser(){ if(!isCoord())return; const name=uName.value.trim(),username=uUser.value.trim(),password=uPass.value; if(!name||!username||!password)return; db.users.push({name,username,password,role:uRole.value,position:uPos.value.trim()||'Oyuncu'}); if(!db.dues.some(d=>d.username===username))db.dues.push({id:'due-'+Date.now(),username,amount:'500 TL',paid:false}); uName.value='';uUser.value='';uPass.value='';uPos.value=''; save(); renderMembers(); renderDues(); }
+    function renderMembers(){ membersTbody.innerHTML=db.users.map(u=>`<tr><td>${u.name}</td><td>@${u.username}</td><td><span class="badge">${u.role}</span></td><td>${u.position||'-'}</td></tr>`).join(''); }
+    function addDue(){ if(!isCoord())return; const username=dueUser.value.trim(),amount=dueAmt.value.trim()||'500 TL'; if(!username)return; db.dues.push({id:'due-'+Date.now(),username,amount,paid:false}); dueUser.value='';dueAmt.value='500 TL'; save(); renderDues(); }
+    function toggleDue(id){ if(!isCoord())return; const d=db.dues.find(x=>x.id===id); if(d){d.paid=!d.paid;save();renderDues();} }
+    function renderDues(){ duesTbody.innerHTML=db.dues.map(d=>`<tr><td>@${d.username}</td><td>${d.amount}</td><td><span class="badge">${d.paid?'Ödendi':'Bekliyor'}</span></td><td>${isCoord()?`<button onclick="toggleDue('${d.id}')">${d.paid?'Bekliyor Yap':'Ödendi Yap'}</button>`:'-'}</td></tr>`).join(''); }
+    function addTraining(){ if(!canManageSchedule())return; const date=trDate.value,title=trTitle.value.trim()||`İdman ${date}`; if(!date)return; const s={id:'s-'+Date.now(),date,title,driveFolder:`FlagStudio/Hudl/${date}`,rsvp:{}}; db.sessions.unshift(s); curSessionId=s.id; trTitle.value=''; save(); renderTrainings(); }
+    function setRsvp(id,st){ const s=db.sessions.find(x=>x.id===id); if(!s)return; s.rsvp=s.rsvp||{}; s.rsvp[currentUser.username]=st; save(); renderTrainings(); }
+    function renderTrainings(){ trainingList.innerHTML=db.sessions.map(s=>{const tags=Object.entries(s.rsvp||{}).map(([u,st])=>`<span class="rsvp-pill ${st}">${u}: ${st==='yes'?'Katılıyor':st==='no'?'Katılmıyor':'Belki'}</span>`).join(' ');return`<div class="box" style="background:#141921"><div class="row" style="justify-content:space-between"><strong>${s.date} — ${s.title}</strong><div class="row"><button class="green" onclick="setRsvp('${s.id}','yes')">Katılıyorum</button><button onclick="setRsvp('${s.id}','maybe')">Belki</button><button onclick="setRsvp('${s.id}','no')">Katılmıyorum</button></div></div><div class="row">${tags||'<span class="muted">Katılım yok.</span>'}</div></div>`;}) .join(''); }
+    function weekKey(ds){ const d=new Date(ds+'T00:00:00'), oneJan=new Date(d.getFullYear(),0,1), w=Math.ceil((((d-oneJan)/86400000)+oneJan.getDay()+1)/7); return `${d.getFullYear()}-W${String(w).padStart(2,'0')}`; }
+    function initPersonal(){ personalDriveLbl.textContent=`FlagStudio/Takim/${currentUser.username}/`; const mine=db.personalMedia.filter(m=>m.username===currentUser.username); const weeks=[...new Set([weekKey(pmDate.value||'2026-12-25'),...mine.map(m=>m.week)])]; weekPick.innerHTML=weeks.map(w=>`<option value="${w}">${w}</option>`).join(''); renderPersonalMedia(); }
+    async function uploadPersonalMedia(){
+      const files = Array.from(pmFile.files||[]); if(!files.length) return;
+      const date = pmDate.value || '2026-12-25', note = pmNote.value.trim();
+      for(const f of files){
+        const r = new FileReader();
+        await new Promise(res=>{ r.onload=()=>{ db.personalMedia.unshift({id:'pm-'+Date.now()+Math.random(),username:currentUser.username,date,week:weekKey(date),note,type:f.type,name:f.name,drivePath:`FlagStudio/Takim/${currentUser.username}/${date}/${f.name}`,dataUrl:r.result}); res(); }; r.readAsDataURL(f); });
+      }
+      if(hasGas()){
+        personalStatus.textContent = `0/${files.length} Drive'a yükleniyor...`;
+        await uploadBatchToDrive({ files, module:'Takim', sub1:currentUser.username, sub2:date, onProgress:(d,t)=>{ personalStatus.textContent=`${d}/${t} Drive'a yüklendi`; } });
+      }
+      pmNote.value=''; pmFile.value=''; save(); initPersonal();
+    }
+    function renderPersonalMedia(){ const w=weekPick.value; const items=db.personalMedia.filter(m=>m.username===currentUser.username&&m.week===w); personalMediaGrid.innerHTML=items.map(m=>`<div class="media-card">${m.type.startsWith('video/')?`<video src="${m.dataUrl}" controls></video>`:`<img src="${m.dataUrl}" alt="${m.name}"/>`}<strong>${m.date}</strong><div class="muted">${m.note||m.name}</div></div>`).join('')||'<div class="muted">Kayıt yok.</div>'; }
+    function exportDB(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download='flag-studio.json'; a.click(); }
+  </script>
+</body>
+</html>
